@@ -1,5 +1,7 @@
 'use client';
 
+import { AuthGuard } from '@/components/auth-guard';
+
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AppSidebar } from '@/components/sidebar';
@@ -8,7 +10,7 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Check, Copy, Eye, EyeOff, KeyRound, X } from 'lucide-react';
 import { analyzePassword, generatePassphrase, savePwCheck } from '@/lib/security';
 
-export default function PasswordStrengthPage() {
+function PasswordStrengthPageContent() {
   const [pw, setPw] = useState('');
   const [show, setShow] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -89,5 +91,14 @@ export default function PasswordStrengthPage() {
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+
+export default function PasswordStrengthPage() {
+  return (
+    <AuthGuard>
+      <PasswordStrengthPageContent />
+    </AuthGuard>
   );
 }

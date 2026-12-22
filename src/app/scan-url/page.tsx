@@ -1,5 +1,7 @@
 'use client';
 
+import { AuthGuard } from '@/components/auth-guard';
+
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AppSidebar } from '@/components/sidebar';
@@ -15,7 +17,7 @@ const NEXT_STEP: Record<string, string> = {
   'Lower risk': 'No strong warning signs in the link itself. Still confirm the page asks only for what you expect — a safe-looking link can lead to a copied page.',
 };
 
-export default function ScanUrlPage() {
+function ScanUrlPageContent() {
   const [url, setUrl] = useState('');
   const [saved, setSaved] = useState(false);
   const result = useMemo(() => analyzeUrl(url), [url]);
@@ -92,5 +94,14 @@ export default function ScanUrlPage() {
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+
+export default function ScanUrlPage() {
+  return (
+    <AuthGuard>
+      <ScanUrlPageContent />
+    </AuthGuard>
   );
 }

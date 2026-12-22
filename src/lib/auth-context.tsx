@@ -133,7 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null)
     localStorage.removeItem(USER_KEY)
-    router.push('/login')
+    router.replace('/login')
   }
 
   return (

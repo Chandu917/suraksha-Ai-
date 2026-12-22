@@ -1,5 +1,7 @@
 'use client';
 
+import { AuthGuard } from '@/components/auth-guard';
+
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AppSidebar } from '@/components/sidebar';
@@ -11,7 +13,7 @@ import { loadPwChecks, loadScans, type PwRecord, type ScanRecord } from '@/lib/s
 const riskColor = (score: number) => (score >= 50 ? '#F16B6B' : score >= 25 ? '#E8A13A' : '#28C6B7');
 const fmt = (at: number) => new Date(at).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-export default function ReportsPage() {
+function ReportsPageContent() {
   const [scans, setScans] = useState<ScanRecord[]>([]);
   const [pwChecks, setPwChecks] = useState<PwRecord[]>([]);
 
@@ -94,5 +96,14 @@ export default function ReportsPage() {
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+
+export default function ReportsPage() {
+  return (
+    <AuthGuard>
+      <ReportsPageContent />
+    </AuthGuard>
   );
 }

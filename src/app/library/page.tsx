@@ -1,3 +1,4 @@
+import { AuthGuard } from '@/components/auth-guard';
 import Link from 'next/link';
 import { AppSidebar } from '@/components/sidebar';
 import { Header } from '@/components/header';
@@ -10,7 +11,7 @@ const GUIDES = [
   { icon: <MessageSquare size={22} />, title: 'OTP and fraud playbook', text: 'Never share an OTP. If money is gone, call 1930 first, inform your bank, then file at cybercrime.gov.in with screenshots.', href: '/chat', cta: 'Ask the safety chat' },
 ];
 
-export default function LibraryPage() {
+function LibraryPageContent() {
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -35,5 +36,14 @@ export default function LibraryPage() {
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+
+export default function LibraryPage() {
+  return (
+    <AuthGuard>
+      <LibraryPageContent />
+    </AuthGuard>
   );
 }

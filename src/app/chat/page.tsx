@@ -1,5 +1,7 @@
 'use client';
 
+import { AuthGuard } from '@/components/auth-guard';
+
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { AppSidebar } from '@/components/sidebar';
@@ -49,7 +51,7 @@ function answer(input: string): string {
 
 const CHIPS = ['Hi', 'Is this link safe? https://secure-bank-login-verify.example.xyz/otp', 'Someone is asking for my OTP', 'How do I make a strong password?', 'I was scammed, what now?'];
 
-export default function ChatPage() {
+function ChatPageContent() {
   const [messages, setMessages] = useState<Msg[]>([
     { role: 'assistant', text: 'Namaste. Paste a suspicious link and I will score it locally, or ask about OTP scams, passwords, or fraud steps. Nothing you type leaves this browser.' },
   ]);
@@ -113,5 +115,14 @@ export default function ChatPage() {
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+
+export default function ChatPage() {
+  return (
+    <AuthGuard>
+      <ChatPageContent />
+    </AuthGuard>
   );
 }

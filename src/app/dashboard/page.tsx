@@ -1,5 +1,7 @@
 'use client';
 
+import { AuthGuard } from '@/components/auth-guard';
+
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AppSidebar } from '@/components/sidebar';
@@ -34,7 +36,7 @@ function Donut({ segments }: { segments: { value: number; color: string }[] }) {
   );
 }
 
-export default function DashboardPage() {
+function DashboardPageContent() {
   const { user } = useAuth();
   const [scans, setScans] = useState<ScanRecord[]>([]);
   const [pwChecks, setPwChecks] = useState<PwRecord[]>([]);
@@ -86,12 +88,6 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {!user && (
-            <div className="aegis-empty" style={{ textAlign: 'left', display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span><strong style={{ color: '#14243A' }}>You are viewing as a guest.</strong> Sign in to keep this workspace under your name — first sign-in creates it instantly.</span>
-              <Link className="aegis-btn" href="/login">Sign in</Link>
-            </div>
-          )}
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 18 }}>
             <div className="aegis-stat">
@@ -209,5 +205,14 @@ export default function DashboardPage() {
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+
+export default function DashboardPage() {
+  return (
+    <AuthGuard>
+      <DashboardPageContent />
+    </AuthGuard>
   );
 }

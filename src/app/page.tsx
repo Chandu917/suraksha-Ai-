@@ -42,7 +42,7 @@ export default function LandingPage() {
         </nav>
         <div style={{ display: 'flex', gap: 10 }}>
           <Link className="aegis-btn aegis-btn-ghost" href="/login">Sign in</Link>
-          <Link className="aegis-btn" href="/dashboard">Open dashboard <ArrowRight size={16} /></Link>
+          <Link className="aegis-btn" href="/login?next=/dashboard">Open dashboard <ArrowRight size={16} /></Link>
         </div>
       </header>
 
@@ -58,7 +58,7 @@ export default function LandingPage() {
             </p>
             <div className="aegis-actions">
               <a className="aegis-btn" href="#scanner">Scan a URL <ArrowRight size={16} /></a>
-              <Link className="aegis-btn aegis-btn-ghost" href="/dashboard">Explore Security Dashboard</Link>
+              <Link className="aegis-btn aegis-btn-ghost" href="/login?next=/dashboard">Explore Security Dashboard</Link>
             </div>
             <div className="aegis-trust">
               <span><Link2 size={15} color="#326BFF" /> URL Analysis</span>
@@ -184,8 +184,8 @@ export default function LandingPage() {
           </div>
           <div className="aegis-actions" style={{ marginTop: 36 }}>
             <Link className="aegis-btn" href="/signup">Create your workspace <ArrowRight size={16} /></Link>
-            <Link className="aegis-btn aegis-btn-ghost" href="/scan-url">Full URL scanner</Link>
-            <Link className="aegis-btn aegis-btn-ghost" href="/password-strength">Full password check</Link>
+            <Link className="aegis-btn aegis-btn-ghost" href="/login?next=/scan-url">Full URL scanner</Link>
+            <Link className="aegis-btn aegis-btn-ghost" href="/login?next=/password-strength">Full password check</Link>
           </div>
         </div>
       </section>

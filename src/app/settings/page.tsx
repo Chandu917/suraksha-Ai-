@@ -1,5 +1,7 @@
 'use client';
 
+import { AuthGuard } from '@/components/auth-guard';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import { AppSidebar } from '@/components/sidebar';
@@ -8,7 +10,7 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 
-export default function SettingsPage() {
+function SettingsPageContent() {
   const { user, resetPassword, logout } = useAuth();
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -76,5 +78,14 @@ export default function SettingsPage() {
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+
+export default function SettingsPage() {
+  return (
+    <AuthGuard>
+      <SettingsPageContent />
+    </AuthGuard>
   );
 }

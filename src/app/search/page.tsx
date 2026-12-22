@@ -1,5 +1,7 @@
 'use client';
 
+import { AuthGuard } from '@/components/auth-guard';
+
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AppSidebar } from '@/components/sidebar';
@@ -16,7 +18,7 @@ const TOOLS = [
   { href: '/settings', title: 'Profile & Security', text: 'Your local workspace details and password update.' },
 ];
 
-export default function SearchPage() {
+function SearchPageContent() {
   const [q, setQ] = useState('');
   const results = useMemo(
     () => TOOLS.filter(t => `${t.title} ${t.text}`.toLowerCase().includes(q.trim().toLowerCase())),
@@ -51,5 +53,14 @@ export default function SearchPage() {
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+
+export default function SearchPage() {
+  return (
+    <AuthGuard>
+      <SearchPageContent />
+    </AuthGuard>
   );
 }

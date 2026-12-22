@@ -7,6 +7,14 @@ import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff } from 'lucide-react
 import { useAuth } from '@/lib/auth-context';
 import { AuthShell } from '@/components/auth-shell';
 
+
+function safeNext(): string {
+  if (typeof window === 'undefined') return '/dashboard';
+  const next = new URLSearchParams(window.location.search).get('next') || '';
+  // Internal paths only — never an external or protocol-relative URL.
+  return /^\/(?!\/)[A-Za-z0-9\-_/]*$/.test(next) ? next : '/dashboard';
+}
+
 export default function LoginPage() {
   const { login, resetPassword, user, isLoading: authLoading } = useAuth();
   const router = useRouter();
@@ -16,9 +24,11 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [nextPath, setNextPath] = useState('/dashboard');
+  useEffect(() => { setNextPath(safeNext()); }, []);
 
   useEffect(() => {
-    if (!authLoading && user) router.replace('/dashboard');
+    if (!authLoading && user) router.replace(safeNext());
   }, [user, authLoading, router]);
 
   const submit = async (e: React.FormEvent) => {
@@ -26,7 +36,7 @@ export default function LoginPage() {
     setError(''); setNotice(''); setBusy(true);
     const result = await login(email, password);
     setBusy(false);
-    if (result.success) router.replace('/dashboard');
+    if (result.success) router.replace(safeNext());
     else setError(result.error || 'Sign-in failed. Please try again.');
   };
 
@@ -34,7 +44,7 @@ export default function LoginPage() {
     setError(''); setNotice(''); setBusy(true);
     const result = await resetPassword(email, password);
     setBusy(false);
-    if (result.success) router.replace('/dashboard');
+    if (result.success) router.replace(safeNext());
     else setError(result.error || 'Reset failed. Enter your email and a new password first.');
   };
 
@@ -70,7 +80,7 @@ export default function LoginPage() {
         </button>
       </form>
       <p style={{ color: '#43566E', marginTop: 22, fontSize: 14.5 }}>
-        Prefer a named workspace? <Link href="/signup" style={{ color: '#326BFF', fontWeight: 700 }}>Create an account</Link>
+        Prefer a named workspace? <Link href={`/signup?next=${encodeURIComponent(nextPath)}`} style={{ color: '#326BFF', fontWeight: 700 }}>Create an account</Link>
       </p>
       <p className="aegis-note">
         Honest note: this is a local workspace, not a cloud account. Your password is stored only as a

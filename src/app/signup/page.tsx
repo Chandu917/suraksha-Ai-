@@ -7,6 +7,14 @@ import { AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { AuthShell } from '@/components/auth-shell';
 
+
+function safeNext(): string {
+  if (typeof window === 'undefined') return '/dashboard';
+  const next = new URLSearchParams(window.location.search).get('next') || '';
+  // Internal paths only — never an external or protocol-relative URL.
+  return /^\/(?!\/)[A-Za-z0-9\-_/]*$/.test(next) ? next : '/dashboard';
+}
+
 export default function SignupPage() {
   const { signup, user, isLoading: authLoading } = useAuth();
   const router = useRouter();
@@ -18,7 +26,7 @@ export default function SignupPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && user) router.replace('/dashboard');
+    if (!authLoading && user) router.replace(safeNext());
   }, [user, authLoading, router]);
 
   const submit = async (e: React.FormEvent) => {
@@ -26,7 +34,7 @@ export default function SignupPage() {
     setError(''); setBusy(true);
     const result = await signup(name, email, password);
     setBusy(false);
-    if (result.success) router.replace('/dashboard');
+    if (result.success) router.replace(safeNext());
     else setError(result.error || 'Sign-up failed. Please try again.');
   };
 
@@ -66,7 +74,7 @@ export default function SignupPage() {
       </p>
       <p className="aegis-note">
         Your password is stored only as a salted hash in this browser. Test its strength on the
-        <Link href="/password-strength" style={{ color: '#326BFF', fontWeight: 700 }}> password page</Link> before reusing it anywhere important.
+        <Link href="/#password" style={{ color: '#326BFF', fontWeight: 700 }}> password page</Link> before reusing it anywhere important.
       </p>
     </AuthShell>
   );
