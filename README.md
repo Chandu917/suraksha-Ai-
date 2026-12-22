@@ -1,7 +1,7 @@
 # SurakshaAI — AEGIS FLOW
 
 **Your Digital World. Protected Intelligently.**
-Live: https://surakshai.vercel.app
+Live: https://suraksha-ai-7uun.vercel.app
 
 Designed and built by Gujjala Ganga Chandu.
 
