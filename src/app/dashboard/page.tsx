@@ -1,246 +1,218 @@
 'use client';
 
+import { AuthGuard } from '@/components/auth-guard';
+
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { AppSidebar } from '@/components/sidebar';
 import { Header } from '@/components/header';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import {
-    ShieldAlert,
-    ShieldCheck,
-    AlertTriangle,
-    Activity,
-    TrendingUp,
-    Globe,
-    Lock,
-    ExternalLink
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-    AreaChart,
-    Area,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    ResponsiveContainer,
-    BarChart,
-    Bar
-} from 'recharts';
+import { ArrowRight, KeyRound, Link2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { loadPwChecks, loadScans, type PwRecord, type ScanRecord } from '@/lib/security';
+import { useAuth } from '@/lib/auth-context';
 
-const chartData = [
-    { name: '00:00', value: 400 },
-    { name: '04:00', value: 300 },
-    { name: '08:00', value: 600 },
-    { name: '12:00', value: 800 },
-    { name: '16:00', value: 500 },
-    { name: '20:00', value: 900 },
-    { name: '23:59', value: 700 },
-];
+const riskColor = (score: number) => (score >= 50 ? '#F16B6B' : score >= 25 ? '#E8A13A' : '#28C6B7');
 
-const alertData = [
-    { id: 1, type: 'Phishing', severity: 'High', source: 'SMS (+91 98XXX)', time: '2 mins ago', status: 'Blocked' },
-    { id: 2, type: 'Malware', severity: 'Critical', source: 'bit.ly/unsafe-link', time: '15 mins ago', status: 'Quarantined' },
-    { id: 3, type: 'Insecure Pass', severity: 'Medium', source: 'Instagram Account', time: '1 hour ago', status: 'Warning' },
-    { id: 4, type: 'SSL Expiry', severity: 'Low', source: 'personal-blog.in', time: '3 hours ago', status: 'Active' },
-];
+function Donut({ segments }: { segments: { value: number; color: string }[] }) {
+  const total = segments.reduce((s, x) => s + x.value, 0);
+  const r = 52, c = 2 * Math.PI * r;
+  let offset = 0;
+  return (
+    <svg viewBox="0 0 140 140" style={{ width: 150, height: 150 }} role="img" aria-label="Risk breakdown chart">
+      <circle cx="70" cy="70" r={r} fill="none" stroke="#EAF1F8" strokeWidth="18" />
+      {total > 0 && segments.filter(s => s.value > 0).map((s, i) => {
+        const frac = s.value / total;
+        const el = (
+          <circle key={i} cx="70" cy="70" r={r} fill="none" stroke={s.color} strokeWidth="18"
+            strokeDasharray={`${frac * c} ${c}`} strokeDashoffset={-offset * c}
+            transform="rotate(-90 70 70)" strokeLinecap="butt" />
+        );
+        offset += frac;
+        return el;
+      })}
+      <text x="70" y="66" textAnchor="middle" style={{ fontFamily: 'Manrope, sans-serif', fontSize: 30, fontWeight: 800, fill: '#14243A' }}>{total}</text>
+      <text x="70" y="86" textAnchor="middle" style={{ fontSize: 10, fontWeight: 800, letterSpacing: 2, fill: '#43566E' }}>CHECKS</text>
+    </svg>
+  );
+}
+
+function DashboardPageContent() {
+  const { user } = useAuth();
+  const [scans, setScans] = useState<ScanRecord[]>([]);
+  const [pwChecks, setPwChecks] = useState<PwRecord[]>([]);
+
+  useEffect(() => {
+    setScans(loadScans());
+    setPwChecks(loadPwChecks());
+  }, []);
+
+  const stats = useMemo(() => {
+    const high = scans.filter(s => s.score >= 50).length;
+    const caution = scans.filter(s => s.score >= 25 && s.score < 50).length;
+    const lower = scans.filter(s => s.score < 25).length;
+    const avgRisk = scans.length ? Math.round(scans.reduce((a, s) => a + s.score, 0) / scans.length) : null;
+    const lastPw = pwChecks[0] || null;
+    // Honest security score: starts at 100, drops with average link risk and weak last password.
+    let security: number | null = null;
+    if (scans.length || pwChecks.length) {
+      security = 100;
+      if (avgRisk !== null) security -= Math.round(avgRisk * 0.5);
+      if (lastPw) security -= Math.round((100 - lastPw.score) * 0.4);
+      security = Math.max(0, Math.min(100, security));
+    }
+    const trend = [...scans].reverse().slice(-10);
+    return { high, caution, lower, avgRisk, lastPw, security, trend };
+  }, [scans, pwChecks]);
+
+  const hasData = scans.length > 0 || pwChecks.length > 0;
+
+  return (
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset className="aegis-shell">
+        <Header />
+        <main style={{ padding: 'clamp(20px, 4vw, 40px)', display: 'grid', gap: 24, maxWidth: 1240, margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
+            <div>
+              <p className="aegis-kicker">Aegis Flow · Security Overview</p>
+              <h2 style={{ fontFamily: 'Manrope, sans-serif', fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 800, letterSpacing: '-.03em', margin: '8px 0 6px' }}>
+                {user ? `Namaste, ${user.name.split(' ')[0]}.` : 'Your safety, clearly seen.'}
+              </h2>
+              <p style={{ color: '#43566E', margin: 0, lineHeight: 1.6 }}>
+                Charts below are built only from checks saved in this browser. No saved checks, no invented numbers.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <Link className="aegis-btn" href="/scan-url">Scan a URL <ArrowRight size={16} /></Link>
+              <Link className="aegis-btn aegis-btn-ghost" href="/password-strength">Test a password</Link>
+            </div>
+          </div>
+
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 18 }}>
+            <div className="aegis-stat">
+              <p className="lbl">Security Score</p>
+              <p className="val" style={{ color: stats.security === null ? '#9DB4CC' : stats.security >= 70 ? '#0E7C6F' : stats.security >= 45 ? '#C47F17' : '#D64545' }}>
+                {stats.security === null ? '—' : stats.security}<span style={{ fontSize: 17, color: '#9DB4CC' }}>/100</span>
+              </p>
+              <p className="aegis-note" style={{ marginTop: 4 }}>{stats.security === null ? 'Run a check to earn your first score.' : 'From your average link risk + last password check.'}</p>
+            </div>
+            <div className="aegis-stat">
+              <p className="lbl">URLs Checked</p>
+              <p className="val">{scans.length}</p>
+              <p className="aegis-note" style={{ marginTop: 4 }}>{stats.avgRisk === null ? 'No scans saved yet.' : `Average risk ${stats.avgRisk}/100 across saved scans.`}</p>
+            </div>
+            <div className="aegis-stat">
+              <p className="lbl">High-Risk Links</p>
+              <p className="val" style={{ color: stats.high ? '#D64545' : '#14243A' }}>{stats.high}</p>
+              <p className="aegis-note" style={{ marginTop: 4 }}>{stats.high ? 'Do not open these. Verify through official apps.' : 'None of your saved checks scored high risk.'}</p>
+            </div>
+            <div className="aegis-stat">
+              <p className="lbl">Password Health</p>
+              <p className="val">{stats.lastPw ? `${stats.lastPw.score}%` : '—'}</p>
+              <p className="aegis-note" style={{ marginTop: 4 }}>{stats.lastPw ? `Last check: ${stats.lastPw.label}. Password itself was never stored.` : 'No password check saved yet.'}</p>
+            </div>
+          </div>
+
+          {!hasData ? (
+            <div className="aegis-empty">
+              <ShieldCheck size={40} color="#28C6B7" style={{ margin: '0 auto 12px' }} />
+              <p style={{ margin: '0 0 6px' }}><strong style={{ color: '#14243A', fontSize: 18 }}>No checks yet — your charts start empty, honestly.</strong></p>
+              <p style={{ margin: '0 auto 20px', maxWidth: 520 }}>
+                Scan one suspicious link or test one password and save the result.
+                Risk breakdown, trend and history will appear here from that real data.
+              </p>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                <Link className="aegis-btn" href="/scan-url"><Link2 size={16} /> Scan your first URL</Link>
+                <Link className="aegis-btn aegis-btn-ghost" href="/password-strength"><KeyRound size={16} /> Test a password</Link>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
+                <section className="aegis-stat">
+                  <p className="lbl">Risk Breakdown</p>
+                  <div style={{ display: 'flex', gap: 22, alignItems: 'center', marginTop: 14, flexWrap: 'wrap' }}>
+                    <Donut segments={[
+                      { value: stats.lower, color: '#28C6B7' },
+                      { value: stats.caution, color: '#E8A13A' },
+                      { value: stats.high, color: '#F16B6B' },
+                    ]} />
+                    <div style={{ display: 'grid', gap: 10, fontSize: 14.5, fontWeight: 600 }}>
+                      <span><i style={{ display: 'inline-block', width: 11, height: 11, borderRadius: 3, background: '#28C6B7', marginRight: 9 }} />Lower risk · {stats.lower}</span>
+                      <span><i style={{ display: 'inline-block', width: 11, height: 11, borderRadius: 3, background: '#E8A13A', marginRight: 9 }} />Caution · {stats.caution}</span>
+                      <span><i style={{ display: 'inline-block', width: 11, height: 11, borderRadius: 3, background: '#F16B6B', marginRight: 9 }} />High risk · {stats.high}</span>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="aegis-stat">
+                  <p className="lbl">Risk Trend — last {stats.trend.length} scans</p>
+                  {stats.trend.length === 0 ? (
+                    <p className="aegis-note">No URL scans yet. Password checks do not appear in this trend.</p>
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 150, marginTop: 18 }} role="img" aria-label="Bar chart of recent scan risk scores">
+                      {stats.trend.map((s, i) => (
+                        <div key={i} style={{ flex: 1, display: 'grid', gap: 6, justifyItems: 'center' }} title={`${s.host} — ${s.score}/100`}>
+                          <span style={{ fontSize: 11, fontWeight: 800, color: riskColor(s.score) }}>{s.score}</span>
+                          <div style={{ width: '100%', maxWidth: 34, height: Math.max(6, s.score * 1.15), borderRadius: '7px 7px 3px 3px', background: riskColor(s.score) }} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <p className="aegis-note">Each bar is one saved scan, oldest to newest. Lower is safer.</p>
+                </section>
+
+                <section className="aegis-stat">
+                  <p className="lbl">Password Health</p>
+                  {stats.lastPw ? (
+                    <>
+                      <p className="val" style={{ marginTop: 10 }}>{stats.lastPw.score}% <span style={{ fontSize: 17, color: '#43566E' }}>{stats.lastPw.label}</span></p>
+                      <div className="aegis-bar" style={{ marginTop: 14 }}><i style={{ width: `${stats.lastPw.score}%` }} /></div>
+                      <p className="aegis-note">{pwChecks.length} password check{pwChecks.length === 1 ? '' : 's'} saved. Only scores are kept — never the passwords.</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="aegis-note" style={{ marginTop: 12 }}>No password check saved yet.</p>
+                      <Link className="aegis-btn aegis-btn-ghost" href="/password-strength" style={{ marginTop: 12 }}>Test a password</Link>
+                    </>
+                  )}
+                </section>
+              </div>
+
+              <section className="aegis-stat">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                  <p className="lbl">Recent Activity</p>
+                  <Link href="/reports" style={{ color: '#326BFF', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>Full history →</Link>
+                </div>
+                {scans.length === 0 ? (
+                  <p className="aegis-note">No URL scans saved yet.</p>
+                ) : (
+                  <div style={{ marginTop: 10 }}>
+                    {scans.slice(0, 6).map((s, i) => (
+                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0', borderBottom: i < Math.min(6, scans.length) - 1 ? '1px solid #EAF1F8' : 'none', flexWrap: 'wrap' }}>
+                        {s.score >= 50 ? <ShieldAlert size={20} color="#F16B6B" /> : <ShieldCheck size={20} color="#28C6B7" />}
+                        <strong style={{ flex: 1, minWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.host}</strong>
+                        <span style={{ fontSize: 13, color: '#43566E' }}>{new Date(s.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span>
+                        <span style={{ fontWeight: 800, color: riskColor(s.score), background: '#F7FAFC', border: '1px solid #E2EBF5', borderRadius: 999, padding: '4px 12px', fontSize: 13 }}>{s.score}/100 · {s.level}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
 
 export default function DashboardPage() {
-    return (
-        <SidebarProvider>
-            <AppSidebar />
-            <SidebarInset className="bg-background">
-                <Header />
-                <main className="p-6 space-y-8 animate-in fade-in duration-700">
-                    {/* Header Section */}
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                        <div>
-                            <h2 className="text-3xl font-black text-white tracking-tight">Security Matrix</h2>
-                            <p className="text-white/40 font-medium tracking-wide uppercase text-xs mt-1">Status: Active • Defense Level 4</p>
-                        </div>
-                        <div className="flex gap-3">
-                            <div className="px-4 py-2 rounded-xl glass border-white/5 flex items-center gap-3">
-                                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                                <span className="text-sm font-bold text-white/70 uppercase tracking-tighter">Neural Engine Live</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* KPI Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        <div className="glass-card border-primary/20 bg-primary/5 group">
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="p-3 rounded-xl bg-primary/10 text-primary">
-                                    <ShieldCheck className="w-6 h-6" />
-                                </div>
-                                <div className="flex items-center gap-1 text-primary text-xs font-black">
-                                    <TrendingUp className="w-3 h-3" /> +12%
-                                </div>
-                            </div>
-                            <p className="text-white/40 text-xs font-bold uppercase tracking-widest mb-1">Defense Score</p>
-                            <h3 className="text-4xl font-black text-white">98.4<span className="text-lg text-white/20">/100</span></h3>
-                        </div>
-
-                        <div className="glass-card border-red-500/20 bg-red-500/5 group">
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="p-3 rounded-xl bg-red-500/10 text-red-500">
-                                    <ShieldAlert className="w-6 h-6" />
-                                </div>
-                                <div className="text-red-400 text-xs font-black">
-                                    -4% Improvement
-                                </div>
-                            </div>
-                            <p className="text-white/40 text-xs font-bold uppercase tracking-widest mb-1">Threats Blocked</p>
-                            <h3 className="text-4xl font-black text-white">1,284</h3>
-                        </div>
-
-                        <div className="glass-card border-secondary/20 bg-secondary/5 group">
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="p-3 rounded-xl bg-secondary/10 text-secondary">
-                                    <Activity className="w-6 h-6" />
-                                </div>
-                                <div className="text-secondary text-xs font-black">
-                                    Active Scan
-                                </div>
-                            </div>
-                            <p className="text-white/40 text-xs font-bold uppercase tracking-widest mb-1">Scanned Links</p>
-                            <h3 className="text-4xl font-black text-white">45,802</h3>
-                        </div>
-
-                        <div className="glass-card border-white/10 group">
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="p-3 rounded-xl bg-white/5 text-white/70">
-                                    <Globe className="w-6 h-6" />
-                                </div>
-                                <div className="text-white/30 text-xs font-bold uppercase">
-                                    Global
-                                </div>
-                            </div>
-                            <p className="text-white/40 text-xs font-bold uppercase tracking-widest mb-1">Global Alerts</p>
-                            <h3 className="text-4xl font-black text-white">8.2M</h3>
-                        </div>
-                    </div>
-
-                    {/* Charts Section */}
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        <div className="lg:col-span-2 glass-card !p-8 border-white/5">
-                            <div className="flex justify-between items-center mb-8">
-                                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                                    <Activity className="w-5 h-5 text-primary" />
-                                    Neural Threat Detection Rate
-                                </h3>
-                                <select className="bg-white/5 border-white/10 rounded-lg text-xs font-bold p-2 text-white/50 outline-none">
-                                    <option>Last 24 Hours</option>
-                                    <option>Last 7 Days</option>
-                                </select>
-                            </div>
-                            <div className="h-[300px] w-full">
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <AreaChart data={chartData}>
-                                        <defs>
-                                            <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
-                                                <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                                            </linearGradient>
-                                        </defs>
-                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                                        <XAxis dataKey="name" stroke="rgba(255,255,255,0.2)" fontSize={12} tickLine={false} axisLine={false} />
-                                        <YAxis stroke="rgba(255,255,255,0.2)" fontSize={12} tickLine={false} axisLine={false} />
-                                        <Tooltip
-                                            contentStyle={{ backgroundColor: 'rgba(10, 20, 40, 0.9)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }}
-                                            itemStyle={{ color: 'hsl(var(--primary))' }}
-                                        />
-                                        <Area type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={3} fillOpacity={1} fill="url(#colorValue)" />
-                                    </AreaChart>
-                                </ResponsiveContainer>
-                            </div>
-                        </div>
-
-                        <div className="glass-card !p-8 border-white/5">
-                            <h3 className="text-xl font-bold text-white mb-8 flex items-center gap-2">
-                                <Lock className="w-5 h-5 text-secondary" />
-                                Security Distribution
-                            </h3>
-                            <div className="space-y-6">
-                                {[
-                                    { label: 'Mobile Security', value: 85, color: 'bg-primary' },
-                                    { label: 'Cloud Identity', value: 62, color: 'bg-secondary' },
-                                    { label: 'Network Firewall', value: 94, color: 'bg-primary' },
-                                    { label: 'Browser Safety', value: 45, color: 'bg-red-500' },
-                                ].map((item, idx) => (
-                                    <div key={idx} className="space-y-2">
-                                        <div className="flex justify-between text-xs font-bold uppercase tracking-widest">
-                                            <span className="text-white/40">{item.label}</span>
-                                            <span className="text-white/70">{item.value}%</span>
-                                        </div>
-                                        <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
-                                            <div className={`h-full ${item.color} shadow-[0_0_10px_rgba(0,0,0,0.5)] transition-all duration-1000`} style={{ width: `${item.value}%` }}></div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="mt-12 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                                <p className="text-xs font-medium text-primary leading-relaxed uppercase tracking-tighter">
-                                    Tip: Your Browser Safety score is low. Try enabling "Quantum Link Protection" in settings.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Alert Table Section */}
-                    <div className="glass-card !p-0 overflow-hidden border-white/5">
-                        <div className="p-8 border-b border-white/5 flex justify-between items-center">
-                            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                                <AlertTriangle className="w-5 h-5 text-red-500" />
-                                Live Incident Response Log
-                            </h3>
-                            <Button variant="ghost" className="text-xs font-bold text-primary hover:bg-primary/10">VIEW ALL LOGS</Button>
-                        </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left">
-                                <thead className="bg-white/5 text-xs font-bold uppercase tracking-widest text-white/30">
-                                    <tr>
-                                        <th className="px-8 py-4">Threat Type</th>
-                                        <th className="px-8 py-4">Severity</th>
-                                        <th className="px-8 py-4">Source/Vector</th>
-                                        <th className="px-8 py-4">Timestamp</th>
-                                        <th className="px-8 py-4">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-white/5">
-                                    {alertData.map((alert) => (
-                                        <tr key={alert.id} className="group hover:bg-white/5 transition-colors">
-                                            <td className="px-8 py-6">
-                                                <span className="text-sm font-bold text-white uppercase tracking-tight">{alert.type}</span>
-                                            </td>
-                                            <td className="px-8 py-6">
-                                                <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${alert.severity === 'Critical' ? 'bg-red-500/10 border-red-500/20 text-red-500' :
-                                                    alert.severity === 'High' ? 'bg-orange-500/10 border-orange-500/20 text-orange-500' :
-                                                        alert.severity === 'Medium' ? 'bg-primary/10 border-primary/20 text-primary' :
-                                                            'bg-green-500/10 border-green-500/20 text-green-500'
-                                                    }`}>
-                                                    {alert.severity}
-                                                </span>
-                                            </td>
-                                            <td className="px-8 py-6">
-                                                <span className="text-sm font-medium text-white/50">{alert.source}</span>
-                                            </td>
-                                            <td className="px-8 py-6">
-                                                <span className="text-xs font-bold text-white/30 uppercase">{alert.time}</span>
-                                            </td>
-                                            <td className="px-8 py-6">
-                                                <div className="flex items-center gap-2 text-white/70 font-bold text-xs uppercase tracking-tighter">
-                                                    <div className={`w-1.5 h-1.5 rounded-full ${alert.status === 'Blocked' ? 'bg-red-500' : 'bg-green-500'}`}></div>
-                                                    {alert.status}
-                                                    <ExternalLink className="w-3 h-3 ml-2 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer" />
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </main>
-            </SidebarInset>
-        </SidebarProvider>
-    );
+  return (
+    <AuthGuard>
+      <DashboardPageContent />
+    </AuthGuard>
+  );
 }
