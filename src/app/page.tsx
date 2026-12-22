@@ -6,7 +6,7 @@ import {
   ArrowRight, Check, Copy, Eye, EyeOff, Github, KeyRound, Link2,
   Linkedin, Lock, ScanSearch, ShieldAlert, ShieldCheck, X,
 } from 'lucide-react';
-import { Logo } from '@/components/icons/logo';
+import { Logo, Wordmark } from '@/components/icons/logo';
 import { analyzePassword, analyzeUrl, generatePassphrase, savePwCheck, saveScan } from '@/lib/security';
 
 const riskColor = (score: number) => (score >= 50 ? '#F16B6B' : score >= 25 ? '#E8A13A' : '#28C6B7');
@@ -34,7 +34,7 @@ export default function LandingPage() {
   return (
     <main className="aegis-page">
       <header className="aegis-nav">
-        <Link className="aegis-brand" href="/"><Logo className="w-10 h-10" /><span>Suraksha<em>AI</em></span></Link>
+        <Link className="aegis-brand" href="/"><Logo className="w-10 h-10" /><Wordmark /></Link>
         <nav>
           <a href="#scanner">URL Scanner</a>
           <a href="#password">Password Safety</a>
@@ -191,7 +191,7 @@ export default function LandingPage() {
       </section>
 
       <footer className="aegis-footer">
-        <Link className="aegis-brand" href="/"><Logo className="w-9 h-9" /><span>Suraksha<em>AI</em></span></Link>
+        <Link className="aegis-brand" href="/"><Logo className="w-9 h-9" /><Wordmark size={19} /></Link>
         <p>
           Designed and built by Gujjala Ganga Chandu. SurakshaAI is a first-check tool, not a guarantee of safety.
           If you were scammed in India, report it at <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer" style={{ display: 'inline' }}>cybercrime.gov.in</a> or call <strong>1930</strong>.

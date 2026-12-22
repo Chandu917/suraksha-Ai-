@@ -76,7 +76,7 @@
   background: rgba(247,250,252,.88); backdrop-filter: blur(14px); border-bottom: 1px solid #E2EBF5;
 }
 .aegis-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--aegis-navy); font-family: Manrope, sans-serif; font-weight: 800; font-size: 21px; letter-spacing: -.02em; }
-.aegis-brand em { font-style: normal; color: var(--aegis-cobalt); }
+.aegis-brand em { font-style: normal; background: linear-gradient(100deg, #326BFF 10%, #28C6B7 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .aegis-nav nav { display: flex; gap: 30px; }
 .aegis-nav nav a { color: var(--aegis-ink-soft); text-decoration: none; font-size: 14.5px; font-weight: 600; }
 .aegis-nav nav a:hover { color: var(--aegis-cobalt); }

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'SurakshaAI — Your Digital World. Protected Intelligently.',
     description: 'Check a link before you click. URL risk and password checks with clear reasons, running locally in your browser.',
-    images: [{ url: '/favicon.svg', width: 64, height: 64, alt: 'SurakshaAI logo' }],
+    images: [{ url: '/logo.svg', width: 512, height: 512, alt: 'SurakshaAI logo' }],
     url: 'https://surakshai.vercel.app',
     type: 'website',
     siteName: 'SurakshaAI',
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'SurakshaAI — Protected Intelligently',
     description: 'Check suspicious links and password strength locally, with the reasons shown.',
-    images: ['/favicon.svg'],
+    images: ['/logo.svg'],
   },
   robots: { index: true, follow: true },
 };

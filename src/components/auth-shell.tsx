@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { KeyRound, Link2, Lock } from 'lucide-react';
-import { Logo } from '@/components/icons/logo';
+import { Logo, Wordmark } from '@/components/icons/logo';
 
 export function AuthShell({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
   return (
     <main className="aegis-auth">
       <section className="aegis-auth-art">
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 11, color: '#fff', textDecoration: 'none', fontFamily: 'Manrope, sans-serif', fontWeight: 800, fontSize: 21 }}>
-          <Logo className="w-10 h-10" /><span>Suraksha<span style={{ color: '#28C6B7' }}>AI</span></span>
+          <Logo className="w-10 h-10" /><Wordmark dark />
         </Link>
         <div>
           <p className="aegis-kicker" style={{ color: '#28C6B7' }}>Aegis Flow</p>

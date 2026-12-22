@@ -7,7 +7,7 @@ import { BarChart3, KeyRound, LayoutDashboard, Link2, LogOut, MessageSquare, Set
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
-import { Logo } from '@/components/icons/logo';
+import { Logo, Wordmark } from '@/components/icons/logo';
 
 const NAV = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -26,9 +26,7 @@ export function AppSidebar() {
       <SidebarHeader className="border-b border-[#E2EBF5] p-5">
         <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-80">
           <Logo className="w-9 h-9" />
-          <span style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 800, fontSize: 19, letterSpacing: '-.02em', color: '#14243A' }}>
-            Suraksha<span style={{ color: '#326BFF' }}>AI</span>
-          </span>
+          <Wordmark size={19} />
         </Link>
         <p style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '.16em', color: '#28C6B7', marginTop: 6 }}>AEGIS FLOW</p>
       </SidebarHeader>
