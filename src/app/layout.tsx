@@ -5,73 +5,43 @@ import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/lib/auth-context';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://suraksha-ai.app'), // Replace with your actual domain
+  metadataBase: new URL('https://surakshai.vercel.app'),
   title: {
-    default: 'SurakshaAI: Your AI Cybersecurity Guardian for India',
+    default: 'SurakshaAI — Your Digital World. Protected Intelligently.',
     template: `%s | SurakshaAI`,
   },
-  description: 'Harness the power of advanced AI to protect your digital life. Analyze threats, secure your identity, and stay compliant with Indian cybersecurity laws.',
-  keywords: ['Cybersecurity India', 'AI Security', 'Phishing detection', 'Online safety', 'Indian IT Act', 'Cyber law India'],
-  authors: [{ name: 'SurakshaAI Team' }],
+  description: 'Check suspicious links and password strength in your browser, with the reasons shown. Built by Gujjala Ganga Chandu.',
+  keywords: ['Cybersecurity India', 'phishing check', 'URL safety', 'password strength', 'online safety'],
+  authors: [{ name: 'Gujjala Ganga Chandu' }],
   openGraph: {
-    title: 'SurakshaAI: Your AI Cybersecurity Guardian for India',
-    description: 'Advanced AI-powered threat analysis and legal guidance for a safer digital India.',
-    images: [
-      {
-        url: '/og-image.png', // You would need to create this image
-        width: 1200,
-        height: 630,
-        alt: 'SurakshaAI Logo and promotional text',
-      },
-    ],
-    url: 'https://suraksha-ai.app', // Replace with your actual domain
+    title: 'SurakshaAI — Your Digital World. Protected Intelligently.',
+    description: 'Check a link before you click. URL risk and password checks with clear reasons, running locally in your browser.',
+    images: [{ url: '/favicon.svg', width: 64, height: 64, alt: 'SurakshaAI logo' }],
+    url: 'https://surakshai.vercel.app',
     type: 'website',
     siteName: 'SurakshaAI',
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'SurakshaAI: AI Cybersecurity Guardian for India',
-    description: 'Stay safe online with AI-powered threat analysis and Indian cyber law guidance.',
-    images: ['/twitter-image.png'], // You would need to create this image
+    card: 'summary',
+    title: 'SurakshaAI — Protected Intelligently',
+    description: 'Check suspicious links and password strength locally, with the reasons shown.',
+    images: ['/favicon.svg'],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro&display=swap" rel="stylesheet" />
-
-        {/* SEO and Social Media Meta Tags */}
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="canonical" href="https://suraksha-ai.vercel.app" />
-
-        {/* Favicon */}
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-        <link rel="manifest" href="/site.webmanifest" />
+        <link rel="canonical" href="https://surakshai.vercel.app" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       </head>
-      <body className="font-body antialiased" suppressHydrationWarning>
+      <body className="antialiased" suppressHydrationWarning>
         <AuthProvider>
           {children}
           <Toaster />

@@ -1,271 +1,206 @@
 'use client';
 
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { ArrowRight, ShieldCheck, Lock, Landmark, BadgeCheck, FileLock, Shield, Terminal, Zap, Fingerprint } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  ArrowRight, Check, Copy, Eye, EyeOff, Github, KeyRound, Link2,
+  Linkedin, Lock, ScanSearch, ShieldAlert, ShieldCheck, X,
+} from 'lucide-react';
 import { Logo } from '@/components/icons/logo';
+import { analyzePassword, analyzeUrl, generatePassphrase, savePwCheck, saveScan } from '@/lib/security';
+
+const riskColor = (score: number) => (score >= 50 ? '#F16B6B' : score >= 25 ? '#E8A13A' : '#28C6B7');
 
 export default function LandingPage() {
-  return (
-    <div className="flex flex-col min-h-dvh bg-background text-foreground selection:bg-primary/30">
-      {/* Background Grid & Glows */}
-      <div className="fixed inset-0 z-[-1] pointer-events-none overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] animate-pulse"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-secondary/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }}></div>
-      </div>
+  const [url, setUrl] = useState('https://secure-bank-login-verify.example.xyz/otp');
+  const [pw, setPw] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [savedNote, setSavedNote] = useState('');
+  const urlResult = useMemo(() => analyzeUrl(url), [url]);
+  const pwResult = useMemo(() => analyzePassword(pw), [pw]);
 
-      <header className="sticky top-0 z-50 flex items-center justify-between h-20 px-6 border-b border-white/5 bg-background/50 backdrop-blur-xl">
-        <Link href="/" className="flex items-center gap-3 transition-all hover:scale-105">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 ring-1 ring-primary/20 shadow-[0_0_20px_rgba(var(--primary),0.3)]">
-            <Logo className="w-7 h-7" />
-          </div>
-          <span className="text-2xl font-bold tracking-tighter text-white">
-            SurakshaAI
-          </span>
-        </Link>
-        <nav className="hidden gap-8 md:flex">
-          <Link href="#features" className="text-sm font-medium text-white/60 transition-colors hover:text-primary">
-            Security Features
-          </Link>
-          <Link href="#" className="text-sm font-medium text-white/60 transition-colors hover:text-primary">
-            Intelligence
-          </Link>
-          <Link href="#" className="text-sm font-medium text-white/60 transition-colors hover:text-primary">
-            Enterprise
-          </Link>
+  const recordScan = () => {
+    if (!urlResult.host) return;
+    saveScan({ host: urlResult.host, score: urlResult.score, level: urlResult.level, at: Date.now() });
+    setSavedNote('Saved to your local dashboard history (host + score only).');
+  };
+  const recordPw = () => {
+    if (!pw) return;
+    savePwCheck({ score: pwResult.score, label: pwResult.label, at: Date.now() });
+    setSavedNote('Password score saved locally. The password itself was not stored.');
+  };
+
+  return (
+    <main className="aegis-page">
+      <header className="aegis-nav">
+        <Link className="aegis-brand" href="/"><Logo className="w-10 h-10" /><span>Suraksha<em>AI</em></span></Link>
+        <nav>
+          <a href="#scanner">URL Scanner</a>
+          <a href="#password">Password Safety</a>
+          <a href="#how">How it works</a>
         </nav>
-        <div className="flex items-center gap-4">
-          <Link href="/login" className="text-sm font-medium text-white/70 transition-colors hover:text-primary hidden sm:block">
-            Sign In
-          </Link>
-          <Button asChild size="lg" className="rounded-full px-8 cyber-button neon-glow border-none font-bold">
-            <Link href="/login">
-              Get Protected <ArrowRight className="w-5 h-5 ml-2" />
-            </Link>
-          </Button>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <Link className="aegis-btn aegis-btn-ghost" href="/login">Sign in</Link>
+          <Link className="aegis-btn" href="/dashboard">Open dashboard <ArrowRight size={16} /></Link>
         </div>
       </header>
 
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section className="relative w-full py-24 md:py-36 lg:py-48 overflow-hidden">
-          <div className="container px-6 text-center relative z-10 mx-auto">
-            <div className="flex flex-col items-center space-y-12 animate-in fade-in slide-in-from-bottom-12 duration-1000 fill-mode-forwards">
-              <div className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-6 py-2 text-sm font-bold text-primary backdrop-blur-md shadow-[0_0_20px_rgba(var(--primary),0.2)]">
-                <Terminal className="w-4 h-4 mr-2" />
-                Next-Gen AI Security Protocol Active
-              </div>
-
-              <div className="relative">
-                <div className="absolute inset-0 bg-primary/20 blur-[100px] -z-10 rounded-full scale-150"></div>
-                <h1 className="text-5xl font-black tracking-tighter sm:text-7xl md:text-8xl lg:text-9xl bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-white/30 max-w-6xl mx-auto leading-[0.9] pb-4">
-                  SurakshaAI – <br />
-                  <span className="text-primary drop-shadow-[0_0_30px_rgba(var(--primary),0.6)]">Cybersecurity Assistant</span>
-                </h1>
-              </div>
-
-              <p className="max-w-3xl mx-auto text-white/60 md:text-2xl font-medium leading-relaxed">
-                Protect yourself from online threats with intelligent scanning and real-time AI guidance.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-6 w-full justify-center pt-8">
-                <Button asChild size="lg" className="h-16 px-10 rounded-2xl text-xl cyber-button neon-glow border-none font-black tracking-tight">
-                  <Link href="/login">
-                    Get Started Free
-                    <ShieldCheck className="w-6 h-6 ml-3" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="h-16 px-10 rounded-2xl text-xl border-white/10 bg-white/5 backdrop-blur-xl hover:bg-white/10 hover:border-primary/40 transition-all">
-                  <Link href="#features">
-                    System Overview
-                  </Link>
-                </Button>
-              </div>
-
-              {/* Trust Badges */}
-              <div className="pt-24 flex flex-wrap items-center justify-center gap-16 text-white/40">
-                <div className="flex items-center gap-3 group">
-                  <div className="p-4 rounded-2xl glass border-white/5 group-hover:border-primary/30 transition-all group-hover:shadow-[0_0_20px_rgba(var(--primary),0.1)]">
-                    <Shield className="w-8 h-8 group-hover:text-primary transition-colors" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-xs font-bold uppercase tracking-widest text-white/20">Security</p>
-                    <p className="text-sm font-bold group-hover:text-white transition-colors">Bank Grade</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 group">
-                  <div className="p-4 rounded-2xl glass border-white/5 group-hover:border-primary/30 transition-all group-hover:shadow-[0_0_20px_rgba(var(--primary),0.1)]">
-                    <Lock className="w-8 h-8 group-hover:text-primary transition-colors" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-xs font-bold uppercase tracking-widest text-white/20">Privacy</p>
-                    <p className="text-sm font-bold group-hover:text-white transition-colors">Zero-Log Policy</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 group">
-                  <div className="p-4 rounded-2xl glass border-white/5 group-hover:border-primary/30 transition-all group-hover:shadow-[0_0_20px_rgba(var(--primary),0.1)]">
-                    <Zap className="w-8 h-8 group-hover:text-primary transition-colors" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-xs font-bold uppercase tracking-widest text-white/20">Latency</p>
-                    <p className="text-sm font-bold group-hover:text-white transition-colors">Sub-Second AI</p>
-                  </div>
-                </div>
-              </div>
+      <section className="aegis-hero">
+        <div className="aegis-hero-grid">
+          <div>
+            <p className="aegis-kicker">Aegis Flow · Intelligent Digital Protection</p>
+            <h1>Your Digital World.<br /><span className="grad">Protected Intelligently.</span></h1>
+            <p className="aegis-hero-sub">
+              Check a link before you click, and test a password before you trust it.
+              SurakshaAI shows the reasons behind every score — and the checks on this page
+              run locally in your browser, so nothing you type is sent anywhere.
+            </p>
+            <div className="aegis-actions">
+              <a className="aegis-btn" href="#scanner">Scan a URL <ArrowRight size={16} /></a>
+              <Link className="aegis-btn aegis-btn-ghost" href="/dashboard">Explore Security Dashboard</Link>
+            </div>
+            <div className="aegis-trust">
+              <span><Link2 size={15} color="#326BFF" /> URL Analysis</span>
+              <span><ScanSearch size={15} color="#326BFF" /> Threat Indicators</span>
+              <span><KeyRound size={15} color="#28C6B7" /> Password Safety</span>
+              <span><Lock size={15} color="#28C6B7" /> Runs in your browser</span>
             </div>
           </div>
-        </section>
 
-        {/* Features Grid */}
-        <section id="features" className="w-full py-32 relative overflow-hidden bg-white/[0.02]">
-          <div className="container px-6 relative z-10 mx-auto">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-24">
-              <div className="h-1 w-20 bg-primary rounded-full mb-4 animate-glow"></div>
-              <h2 className="text-4xl font-black tracking-tight sm:text-6xl text-white">Security Modules</h2>
-              <p className="max-w-[800px] text-white/50 md:text-xl/relaxed font-medium">
-                Our ecosystem leverages distributed AI intelligence to protect every aspect of your digital existence.
-              </p>
+          <div className="aegis-panel" id="scanner">
+            <div className="aegis-panel-head">
+              <strong style={{ fontFamily: 'Manrope, sans-serif', fontSize: 18 }}>Check a link before you click</strong>
+              <span className="aegis-live"><i /> Local check</span>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-              {/* Feature 1: AI Chat */}
-              <div className="glass-card group cursor-pointer">
-                <div className="mb-8 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20 shadow-[0_0_20px_rgba(var(--primary),0.2)] group-hover:scale-110 transition-transform duration-500">
-                  <ShieldCheck className="h-8 w-8" />
-                </div>
-                <h3 className="text-2xl font-bold mb-4 text-white group-hover:text-primary transition-colors">AI Threat Intel</h3>
-                <p className="text-white/50 leading-relaxed font-medium">
-                  Instant analysis of phishing emails, SMS scams, and social engineering. Get real-time counter-measures.
-                </p>
-                <div className="mt-8 flex items-center text-primary font-bold group-hover:translate-x-2 transition-transform">
-                  Launch Assistant <ArrowRight className="ml-2 w-4 h-4" />
-                </div>
-              </div>
-
-              {/* Feature 2: URL Scanner */}
-              <div className="glass-card group cursor-pointer">
-                <div className="mb-8 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary/10 text-secondary ring-1 ring-secondary/20 shadow-[0_0_20px_rgba(var(--secondary),0.2)] group-hover:scale-110 transition-transform duration-500">
-                  <FileLock className="h-8 w-8" />
-                </div>
-                <h3 className="text-2xl font-bold mb-4 text-white group-hover:text-secondary transition-colors">Link Sandbox</h3>
-                <p className="text-white/50 leading-relaxed font-medium">
-                  Scan suspicious URLs through our AI sandbox. Detect malware, credential theft, and hidden redirects.
-                </p>
-                <div className="mt-8 flex items-center text-secondary font-bold group-hover:translate-x-2 transition-transform">
-                  Scan Vulnerability <ArrowRight className="ml-2 w-4 h-4" />
+            <label className="aegis-field">
+              Suspicious URL
+              <input value={url} onChange={e => setUrl(e.target.value)} placeholder="Paste a link — it stays in your browser" autoComplete="off" spellCheck={false} />
+            </label>
+            <div className="aegis-actions">
+              <button className="aegis-btn" onClick={recordScan}>Save result to dashboard</button>
+              <button className="aegis-btn aegis-btn-ghost" onClick={() => setUrl('https://secure-bank-login-verify.example.xyz/otp')}>Try a suspicious one</button>
+              <button className="aegis-btn aegis-btn-ghost" onClick={() => setUrl('https://github.com/Chandu917')}>Try a normal one</button>
+            </div>
+            <div className="aegis-result" aria-live="polite">
+              <div className="aegis-gauge">
+                {urlResult.score >= 50
+                  ? <ShieldAlert size={40} color="#F16B6B" style={{ margin: '0 auto 8px' }} />
+                  : <ShieldCheck size={40} color="#28C6B7" style={{ margin: '0 auto 8px' }} />}
+                <strong style={{ color: riskColor(urlResult.score) }}>{urlResult.score}</strong>
+                <span>/100 risk<br />{urlResult.level}</span>
+                <div className="aegis-bar" style={{ marginTop: 14 }}>
+                  <i style={{ width: `${urlResult.score}%`, background: riskColor(urlResult.score) }} />
                 </div>
               </div>
-
-              {/* Feature 3: Password Audit */}
-              <div className="glass-card group cursor-pointer">
-                <div className="mb-8 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20 shadow-[0_0_20px_rgba(var(--primary),0.2)] group-hover:scale-110 transition-transform duration-500">
-                  <Fingerprint className="h-8 w-8" />
-                </div>
-                <h3 className="text-2xl font-bold mb-4 text-white group-hover:text-primary transition-colors">Neural Password Audit</h3>
-                <p className="text-white/50 leading-relaxed font-medium">
-                  Entropy analysis on your passwords. Get AI-generated hardened alternatives that are unhackable.
-                </p>
-                <div className="mt-8 flex items-center text-primary font-bold group-hover:translate-x-2 transition-transform">
-                  Audit Passwords <ArrowRight className="ml-2 w-4 h-4" />
-                </div>
+              <div>
+                {urlResult.findings.map(f => (
+                  <p className="aegis-finding" key={f.text}>
+                    {f.ok ? <Check size={16} color="#28C6B7" /> : <X size={16} color="#F16B6B" />} {f.text}
+                  </p>
+                ))}
               </div>
+            </div>
+            <p className="aegis-note">
+              Honest limit: this is a heuristic first check of the link itself, not a live threat-intelligence
+              scan and not a guarantee. If a message pressures you, reach the service through its official
+              app or a typed address instead of the link.
+            </p>
+            {savedNote && <p className="aegis-note" style={{ color: '#0E7C6F', fontWeight: 700 }}>{savedNote}</p>}
+          </div>
+        </div>
+      </section>
 
-              {/* Feature 4: Compliance */}
-              <div className="glass-card group cursor-pointer lg:col-span-2">
-                <div className="flex flex-col md:flex-row gap-8 items-start">
-                  <div className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/5 text-white ring-1 ring-white/10 group-hover:scale-110 transition-all duration-500">
-                    <Landmark className="h-8 w-8" />
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-bold mb-4 text-white group-hover:text-primary transition-colors">Indian Cyber Compliance (IT Act)</h3>
-                    <p className="text-white/50 leading-relaxed font-medium max-w-2xl">
-                      Navigate the complexities of the Indian IT Act and IPC. Get instant legal guidance on reporting cybercrimes and your rights as a digital citizen of India.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Feature 5: Reports */}
-              <div className="glass-card group cursor-pointer">
-                <div className="mb-8 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary/10 text-secondary ring-1 ring-secondary/20 group-hover:scale-110 transition-transform duration-500">
-                  <BadgeCheck className="h-8 w-8" />
-                </div>
-                <h3 className="text-2xl font-bold mb-4 text-white group-hover:text-secondary transition-colors">Risk Analytics</h3>
-                <p className="text-white/50 leading-relaxed font-medium">
-                  Visual vulnerability history and downloadable security reports for professional tracking.
-                </p>
-              </div>
+      <section className="aegis-section" id="password">
+        <div className="aegis-grid2">
+          <div>
+            <p className="aegis-kicker">Password Safety</p>
+            <h2>Strong is a checklist,<br />not a feeling.</h2>
+            <p style={{ color: '#43566E', fontSize: 17, lineHeight: 1.65, maxWidth: 480 }}>
+              Test any password against the rules attackers exploit first. It is checked on this
+              device only — never sent, never stored. Or generate a passphrase you can actually remember.
+            </p>
+            <div className="aegis-trust">
+              <span><ShieldCheck size={15} color="#28C6B7" /> Never stored</span>
+              <span><KeyRound size={15} color="#326BFF" /> Passphrase generator</span>
             </div>
           </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="w-full py-48 relative overflow-hidden">
-          <div className="absolute inset-0 bg-primary/5 -z-10"></div>
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent opacity-50"></div>
-
-          <div className="container grid items-center justify-center gap-12 px-6 text-center mx-auto relative z-10">
-            <div className="space-y-6">
-              <h2 className="text-5xl font-black tracking-tighter md:text-7xl text-white">Secure Your Identity Today.</h2>
-              <p className="mx-auto max-w-[700px] text-white/50 md:text-2xl font-medium">
-                Join the elite circle of citizens protected by SurakshaAI. Zero configuration. Instant protection.
-              </p>
+          <div className="aegis-panel">
+            <label className="aegis-field">
+              Test a password — local only
+              <span style={{ position: 'relative', display: 'block' }}>
+                <input
+                  type={showPw ? 'text' : 'password'} value={pw} onChange={e => setPw(e.target.value)}
+                  placeholder="Type here to test strength" autoComplete="off" style={{ paddingRight: 48 }}
+                />
+                <button
+                  type="button" aria-label={showPw ? 'Hide password' : 'Show password'} onClick={() => setShowPw(s => !s)}
+                  style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#43566E', display: 'flex' }}
+                >
+                  {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </span>
+            </label>
+            <div className="aegis-actions">
+              <button className="aegis-btn" onClick={() => { setPw(generatePassphrase()); setShowPw(true); setCopied(false); }}>Generate a passphrase</button>
+              <button className="aegis-btn aegis-btn-ghost" disabled={!pw} onClick={() => { navigator.clipboard?.writeText(pw); setCopied(true); }}>
+                {copied ? 'Copied' : 'Copy'} <Copy size={15} />
+              </button>
+              <button className="aegis-btn aegis-btn-ghost" disabled={!pw} onClick={recordPw}>Save score</button>
             </div>
-            <div className="mx-auto w-full max-w-md space-y-6">
-              <Button asChild size="lg" className="w-full h-20 rounded-2xl text-2xl cyber-button neon-glow border-none font-black tracking-tight">
-                <Link href="/signup">
-                  Create Free Account
-                </Link>
-              </Button>
-              <div className="flex items-center justify-center gap-4 text-white/30 font-bold">
-                <span className="flex h-2 w-2 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]"></span>
-                System Status: Optimal
-              </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr 64px', gap: 16, alignItems: 'center', marginTop: 24 }}>
+              <strong style={{ fontFamily: 'Manrope, sans-serif' }}>{pwResult.label}</strong>
+              <div className="aegis-bar"><i style={{ width: `${pwResult.score}%` }} /></div>
+              <strong style={{ textAlign: 'right' }}>{pwResult.score}%</strong>
             </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-white/5 bg-background/50 py-16">
-        <div className="container px-6 mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-            <div className="col-span-1 md:col-span-2 space-y-6">
-              <div className="flex items-center gap-3">
-                <Logo className="w-8 h-8 text-primary" />
-                <span className="text-2xl font-black tracking-tighter text-white">SurakshaAI</span>
-              </div>
-              <p className="text-white/40 max-w-sm leading-relaxed font-medium">
-                Defining the future of personal cybersecurity in India.
-                AI-driven, citizen-centric, and infinitely scalable.
-              </p>
-            </div>
-            <div className="space-y-4">
-              <h4 className="text-white font-bold">Platform</h4>
-              <nav className="flex flex-col gap-2">
-                <Link href="#" className="text-white/40 hover:text-primary transition-colors">Analyzer</Link>
-                <Link href="#" className="text-white/40 hover:text-primary transition-colors">Scanner</Link>
-                <Link href="#" className="text-white/40 hover:text-primary transition-colors">Vault</Link>
-              </nav>
-            </div>
-            <div className="space-y-4">
-              <h4 className="text-white font-bold">Resources</h4>
-              <nav className="flex flex-col gap-2">
-                <Link href="#" className="text-white/40 hover:text-primary transition-colors">IT Act Guide</Link>
-                <Link href="#" className="text-white/40 hover:text-primary transition-colors">Cyber Crime Helpline</Link>
-                <Link href="#" className="text-white/40 hover:text-primary transition-colors">Legal Framework</Link>
-              </nav>
-            </div>
-          </div>
-          <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-white/5 gap-4">
-            <p className="text-sm text-white/20 font-bold tracking-widest uppercase">© {new Date().getFullYear()} SurakshaAI Systems • Cyber Defense Unit</p>
-            <div className="flex gap-8">
-              <Link href="#" className="text-xs font-bold text-white/20 hover:text-white transition-colors uppercase tracking-widest">Privacy</Link>
-              <Link href="#" className="text-xs font-bold text-white/20 hover:text-white transition-colors uppercase tracking-widest">Terms</Link>
-              <Link href="#" className="text-xs font-bold text-white/20 hover:text-white transition-colors uppercase tracking-widest">Legal</Link>
+            <p className="aegis-note">Estimated entropy: <strong>{pwResult.entropyBits} bits</strong> — higher means harder to brute-force. Length beats clever symbols.</p>
+            <div className="aegis-checks">
+              {pwResult.checks.map(c => (
+                <p className="aegis-finding" key={c.text}>
+                  {c.ok ? <Check size={16} color="#28C6B7" /> : <X size={16} color="#F16B6B" />} {c.text}
+                </p>
+              ))}
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="aegis-darkband" id="how">
+        <div className="aegis-section">
+          <p className="aegis-kicker">How it works</p>
+          <h2 style={{ color: '#fff' }}>Reasons first.<br />Scores second.</h2>
+          <div className="aegis-grid3">
+            {[
+              { icon: <Link2 size={22} />, title: 'URL Analysis', text: 'HTTPS, raw IPs, punycode look-alikes, hyphen-stuffed fake brands, OTP/prize bait words and high-abuse endings — each indicator explained in plain language.' },
+              { icon: <KeyRound size={22} />, title: 'Password Safety', text: 'Length, character mix, common-word and repetition checks with an entropy estimate, plus a passphrase generator. Your password never leaves this browser.' },
+              { icon: <ScanSearch size={22} />, title: 'Your Dashboard', text: 'Sign in to a local workspace and your saved checks become honest charts — your scans, your risk mix, your password health. Nothing invented, nothing uploaded.' },
+            ].map(c => (
+              <article className="aegis-card" key={c.title} style={{ background: 'rgba(255,255,255,.05)', borderColor: 'rgba(255,255,255,.12)' }}>
+                <div className="aegis-icon">{c.icon}</div>
+                <h3 style={{ color: '#fff' }}>{c.title}</h3>
+                <p>{c.text}</p>
+              </article>
+            ))}
+          </div>
+          <div className="aegis-actions" style={{ marginTop: 36 }}>
+            <Link className="aegis-btn" href="/signup">Create your workspace <ArrowRight size={16} /></Link>
+            <Link className="aegis-btn aegis-btn-ghost" href="/scan-url">Full URL scanner</Link>
+            <Link className="aegis-btn aegis-btn-ghost" href="/password-strength">Full password check</Link>
+          </div>
+        </div>
+      </section>
+
+      <footer className="aegis-footer">
+        <Link className="aegis-brand" href="/"><Logo className="w-9 h-9" /><span>Suraksha<em>AI</em></span></Link>
+        <p>
+          Designed and built by Gujjala Ganga Chandu. SurakshaAI is a first-check tool, not a guarantee of safety.
+          If you were scammed in India, report it at <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer" style={{ display: 'inline' }}>cybercrime.gov.in</a> or call <strong>1930</strong>.
+        </p>
+        <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap' }}>
+          <a href="https://github.com/Chandu917/suraksha-Ai-" target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a>
+          <a href="https://www.linkedin.com/in/gujjalagangachandu" target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn</a>
+        </div>
       </footer>
-    </div>
+    </main>
   );
 }
